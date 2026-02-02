@@ -29,7 +29,7 @@ export const createLesson = async (req, res) => {
             });
         }
 
-        // Optional parameter validation
+        // Optional parameter validation and formatting
         if (description !== undefined && typeof description !== 'string') {
             return res.status(400).json({
                 success: false,
@@ -40,14 +40,38 @@ export const createLesson = async (req, res) => {
             });
         }
 
-        if (metadata !== undefined && typeof metadata !== 'string') {
-            return res.status(400).json({
-                success: false,
-                error: {
-                    message: 'metadata must be a string',
-                    code: 'INVALID_METADATA',
-                },
-            });
+        // Metadata can be: string, object, array of strings, or array of objects
+        let formattedMetadata = metadata;
+
+        if (metadata !== undefined) {
+            if (typeof metadata === 'string') {
+                // Already a string, use as-is
+                formattedMetadata = metadata;
+            } else if (typeof metadata === 'object') {
+                if (Array.isArray(metadata)) {
+                    // Array of strings or objects
+                    formattedMetadata = metadata.map((item, index) => {
+                        if (typeof item === 'string') {
+                            return `${index + 1}. ${item}`;
+                        } else if (typeof item === 'object') {
+                            return `${index + 1}. ${JSON.stringify(item, null, 2)}`;
+                        } else {
+                            return `${index + 1}. ${String(item)}`;
+                        }
+                    }).join('\n\n');
+                } else {
+                    // Single object/dictionary
+                    formattedMetadata = JSON.stringify(metadata, null, 2);
+                }
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    error: {
+                        message: 'metadata must be a string, object, array of strings, or array of objects',
+                        code: 'INVALID_METADATA',
+                    },
+                });
+            }
         }
 
         if (temperature !== undefined && (temperature < 0 || temperature > 2)) {
@@ -75,7 +99,7 @@ export const createLesson = async (req, res) => {
             {
                 task_name,
                 description,
-                metadata,
+                metadata: formattedMetadata, // Use formatted version
             },
             {
                 temperature,
