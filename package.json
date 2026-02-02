@@ -1,0 +1,28 @@
+{
+  "name": "node-openai-test",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Simple OpenAI GPT-4-mini integration example",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [
+    "openai",
+    "gpt-4-mini",
+    "express",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "openai": "^4.20.0",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
